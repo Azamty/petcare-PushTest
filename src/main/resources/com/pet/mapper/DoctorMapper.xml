@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.pet.mapper.DoctorMapper">
+
+    <resultMap id="availableDoctorMap" type="com.pet.pojo.Doctor">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="department" column="department"/>
+        <result property="title" column="title"/>
+        <result property="avatar" column="avatar"/>
+        <result property="introduction" column="introduction"/>
+        <result property="status" column="status"/>
+
+        <collection property="doctorSchedule" ofType="com.pet.pojo.DoctorSchedule">
+            <id property="id" column="ds_id"/>
+            <result property="doctorId" column="id"/>
+            <result property="workDate" column="ds_work_date"/>
+            <result property="shiftStatus" column="ds_shift_status"/>
+        </collection>
+    </resultMap>
+
+    <insert id="save">
+        INSERT INTO doctor (name, department, title, avatar, introduction, status)
+        VALUES (#{name}, #{department}, #{title}, #{avatar}, #{introduction}, #{status})
+    </insert>
+
+    <update id="update">
+
+        UPDATE doctor
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="department != null">department = #{department},</if>
+            <if test="title != null">title = #{title},</if>
+            <if test="introduction != null">introduction = #{introduction},</if>
+            <if test="avatar != null">avatar = #{avatar}</if>
+        </set>
+        WHERE id = #{id}
+
+    </update>
+
+    <select id="available" resultType="com.pet.pojo.Doctor">
+        SELECT
+        d.*,
+        ds.id AS ds_id,
+        ds.work_date AS ds_work_date,
+        ds.shift_status AS ds_shift_status
+        FROM doctor d
+
+        LEFT JOIN doctor_schedule ds ON d.id = ds.doctor_id
+        AND ds.work_date = #{date}
+        <where>
+            <if test="department != null and department != ''">
+                AND d.department = #{department}
+            </if>
+            AND d.status = 1
+        </where>
+        ORDER BY d.id DESC
+    </select>
+
+    <select id="list" resultType="com.pet.pojo.Doctor">
+        SELECT * FROM doctor
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE concat('%', #{name}, '%')
+            </if>
+            <if test="department != null and department != ''">
+                AND department = #{department}
+            </if>
+        </where>
+        ORDER BY status DESC, id DESC
+    </select>
+
+    <select id="selectDistinctDepartments" resultType="string">
+        SELECT DISTINCT department
+        FROM doctor
+        WHERE status = 1
+    </select>
+</mapper>

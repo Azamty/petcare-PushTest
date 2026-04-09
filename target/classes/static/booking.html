@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>预约挂号 - 宠物医院</title>
+    <!-- 修改图标路径：添加 ?v=1 强制刷新浏览器缓存 -->
+    <link rel="icon" href="images/favicon.ico?v=1">
+    <!-- 内嵌CSS -->
+    <style>
+        /* 全局变量与重置 */
+        :root {
+            --primary: #0d9488;       /* Teal 600 */
+            --primary-dark: #0f766e;  /* Teal 700 */
+            --secondary: #f3f4f6;     /* Gray 100 */
+            --text-main: #1f2937;     /* Gray 800 */
+            --text-muted: #6b7280;    /* Gray 500 */
+            --border: #e5e7eb;        /* Gray 200 */
+            --white: #ffffff;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+            background-color: #f9fafb;
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        * { box-sizing: border-box; }
+
+        /* 工具类 Helpers */
+        .container { max-width: 1150px; margin: 0 auto; padding: 0 1rem; width: 100%; }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .hidden { display: none !important; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-4 { margin-top: 1rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mb-6 { margin-bottom: 1.5rem; }
+        .mr-2 { margin-right: 0.5rem; }
+        .ml-3 { margin-left: 0.75rem; }
+        .text-center { text-align: center; }
+        .text-sm { font-size: 0.875rem; }
+        .text-xs { font-size: 0.75rem; }
+        .font-bold { font-weight: 700; }
+        .font-medium { font-weight: 500; }
+        .w-full { width: 100%; }
+        .text-gray { color: var(--text-muted); }
+        .text-primary { color: var(--primary); }
+
+        /* 图标大小控制 */
+        .icon-sm { width: 16px; height: 16px; }
+        .icon-md { width: 24px; height: 24px; }
+
+        /* 导航栏 Navbar */
+        .navbar {
+            background: var(--white);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            height: 64px;
+        }
+        .navbar .nav-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 100%;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+        .nav-links { display: flex; gap: 2rem; height: 100%; }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            color: var(--text-muted);
+            font-weight: 500;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            height: 100%;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary);
+        }
+        .nav-link.active {
+            border-bottom-color: var(--primary);
+        }
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: #ccfbf1; /* teal-100 */
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            flex: 1;
+            padding-top: 2rem;
+            padding-bottom: 2rem;
+        }
+
+        /* 卡片 Card */
+        .card {
+            background: var(--white);
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            transition: box-shadow 0.2s;
+        }
+        .card-hover:hover {
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        /* 按钮 Button */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: background 0.2s;
+            font-size: 0.875rem;
+        }
+        .btn-primary {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+        .btn-outline {
+            background-color: var(--white);
+            border-color: #d1d5db;
+            color: var(--text-main);
+        }
+        .btn-outline:hover {
+            background-color: #f9fafb;
+        }
+        .btn-sm {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.75rem;
+        }
+        .btn-add-card {
+            border: 2px dashed #d1d5db;
+            background: transparent;
+            color: #9ca3af;
+            flex-direction: column;
+            min-height: 200px;
+            width: 100%;
+        }
+        .btn-add-card:hover {
+            border-color: var(--primary);
+            background-color: #f0fdfa; /* teal-50 */
+            color: var(--primary);
+        }
+
+        /* 栅格系统 Grid */
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+        @media (min-width: 768px) {
+            .grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
+            .grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
+            .md-hidden { display: none; }
+            .md-flex { display: flex; }
+        }
+
+        /* 表单 Form */
+        .form-group { margin-bottom: 1rem; }
+        .form-label { display: block; font-size: 0.875rem; font-weight: 500; color: var(--text-main); margin-bottom: 0.25rem; }
+        .form-input, .form-select {
+            display: block;
+            width: 100%;
+            padding: 0.625rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            font-size: 1rem;
+            outline: none;
+        }
+        .form-input:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
+        }
+
+        /* 预约步骤条 Booking Steps */
+        .step-container { display: flex; align-items: center; justify-content: space-between; position: relative; margin-bottom: 2rem; }
+        .step-line { position: absolute; left: 0; top: 50%; width: 100%; height: 2px; background: var(--border); z-index: 0; }
+        .step-item {
+            width: 2rem; height: 2rem; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; font-size: 0.875rem;
+            z-index: 1;
+            position: relative;
+        }
+        .step-active { background: var(--primary); color: var(--white); }
+        .step-inactive { background: var(--border); color: var(--text-muted); }
+
+        /* 时间段选择 */
+        .time-slot { padding: 0.5rem; border: 1px solid var(--border); border-radius: 0.375rem; cursor: pointer; text-align: center; }
+        .time-slot:hover { background: #f0fdfa; }
+        .time-slot.selected { background: var(--primary); color: var(--white); border-color: var(--primary); }
+        /* 禁用的时间段样式 */
+        .time-slot.disabled { background: #f3f4f6; color: #9ca3af; border-color: #e5e7eb; cursor: not-allowed; opacity: 0.6; }
+        .time-slot.disabled:hover { background: #f3f4f6; }
+
+        .footer { border-top: 1px solid var(--border); background: var(--white); padding: 1.5rem 0; margin-top: auto; color: var(--text-muted); font-size: 0.875rem; text-align: center; }
+    </style>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="js/common.js"></script>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="container nav-inner">
+        <div class="brand">
+            <i data-lucide="paw-print" class="text-primary mr-2 icon-md"></i>
+            <span>宠爱有家 PetCare</span>
+        </div>
+        <div class="nav-links">
+            <a href="index.html" class="nav-link">首页</a>
+            <a href="booking.html" class="nav-link active">在线预约</a>
+            <a href="pets.html" class="nav-link">我的宠物</a>
+            <a href="records.html" class="nav-link">就诊记录</a>
+        </div>
+        <div class="flex items-center">
+            <div class="user-avatar">U</div>
+        </div>
+    </div>
+</nav>
+
+<main class="container main-content" style="max-width: 800px;">
+
+    <h1 class="text-2xl font-bold mb-6">预约挂号</h1>
+
+    <!-- 步骤条 -->
+    <div class="step-container">
+        <div class="step-line"></div>
+        <div class="step-item step-active" data-step="1">1</div>
+        <div class="step-item step-inactive" data-step="2">2</div>
+        <div class="step-item step-inactive" data-step="3">3</div>
+    </div>
+
+    <div class="card">
+        <form id="bookingForm" onsubmit="return false;">
+
+            <!-- 步骤1: 选择科室与日期 -->
+            <div id="step1" class="step-content">
+                <h2 class="font-bold text-lg mb-4">第一步：选择科室与日期</h2>
+                <div class="form-group">
+                    <label class="form-label">选择科室</label>
+                    <!-- 动态加载科室 -->
+                    <select id="department" name="department" class="form-select">
+                        <option value="">正在加载科室...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">预约日期</label>
+                    <!-- 先选日期，下一步再筛选该日期有排班的医生 -->
+                    <input type="date" id="date" name="date" class="form-input" required>
+                </div>
+            </div>
+
+            <!-- 步骤2: 选择医生与时间 -->
+            <div id="step2" class="step-content hidden">
+                <h2 class="font-bold text-lg mb-4">第二步：选择医生与时间</h2>
+
+                <div class="form-group">
+                    <label class="form-label">选择出诊医生</label>
+                    <div id="doctor-list-container" class="grid grid-cols-2">
+                        <p class="text-sm text-gray">正在查询该日期的排班医生...</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">预约时段</label>
+                    <input type="hidden" id="time" name="time" value="">
+                    <div class="grid" style="grid-template-columns: repeat(4, 1fr); gap: 0.5rem;" id="time-slots">
+                        <!-- 时间段将由 JS 动态生成 -->
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">就诊宠物</label>
+                    <select id="pet" name="pet" class="form-select">
+                        <option value="">正在加载宠物...</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 步骤3: 确认 -->
+            <div id="step3" class="step-content hidden">
+                <h2 class="font-bold text-lg mb-4">第三步：确认预约信息</h2>
+                <div id="confirm-info" style="background: #f9fafb; padding: 1rem; border-radius: 0.5rem; display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.875rem;">
+                    <!-- 动态填充 -->
+                </div>
+                <div class="mt-4" style="background: #fefce8; color: #854d0e; padding: 0.75rem; border-radius: 0.375rem; font-size: 0.75rem; display: flex; align-items: start;">
+                    <i data-lucide="alert-circle" class="icon-sm mr-2"></i>
+                    请提前10分钟到达医院前台签到。
+                </div>
+            </div>
+
+            <div class="mt-4 flex justify-between" style="border-top: 1px solid var(--border); padding-top: 1.5rem;">
+                <button type="button" id="prevBtn" class="btn btn-outline hidden" onclick="changeStep(-1)">上一步</button>
+                <div style="flex:1"></div>
+                <button type="button" id="nextBtn" class="btn btn-primary" onclick="changeStep(1)">下一步</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<script>
+    lucide.createIcons();
+
+    // 页面初始化
+    document.addEventListener('DOMContentLoaded', () => {
+        if(typeof initUserNavbar === 'function') {
+            initUserNavbar();
+        }
+        loadDepartments(); // 加载科室
+        loadUserPets(); // 获取宠物列表
+
+        // 限制日期选择器不能选今天之前的日期
+        const todayStr = new Date().toISOString().split('T')[0];
+        document.getElementById('date').min = todayStr;
+        document.getElementById('date').value = todayStr; // 默认选中今天
+    });
+
+    // 动态加载科室
+    async function loadDepartments() {
+        const select = document.getElementById('department');
+        try {
+            const res = await apiRequest('/api/department/list');
+            if (res && res.code === 1 && res.data) {
+                // 支持返回对象数组或字符串数组
+                select.innerHTML = res.data.map(d => {
+                    const val = typeof d === 'string' ? d : d.deptName;
+                    return `<option value="${val}">${val}</option>`;
+                }).join('');
+            } else {
+                select.innerHTML = '<option value="">加载失败</option>';
+            }
+        } catch (e) {
+            console.error(e);
+            select.innerHTML = '<option value="">网络错误</option>';
+        }
+    }
+
+    let currentStep = 1;
+    const totalSteps = 3;
+
+    // 手动处理Radio样式切换
+    function updateRadioStyle(input) {
+        // 重置所有doctor-card样式
+        document.querySelectorAll('input[name="doctor"]').forEach(el => {
+            const card = el.nextElementSibling;
+            card.style.borderColor = '#e5e7eb';
+            card.style.background = 'white';
+        });
+        // 设置选中的样式
+        const activeCard = input.nextElementSibling;
+        activeCard.style.borderColor = '#0d9488';
+        activeCard.style.background = '#f0fdfa';
+    }
+
+    function selectTime(btn, timeStr) {
+        // 防止点击禁用的按钮
+        if (btn.classList.contains('disabled') || btn.disabled) return;
+
+        document.querySelectorAll('.time-slot').forEach(b => {
+            b.classList.remove('selected');
+        });
+        btn.classList.add('selected');
+        document.getElementById('time').value = timeStr;
+    }
+
+    async function changeStep(direction) {
+        // 0. 优先判断是否是最后一步的提交操作
+        if (currentStep === totalSteps && direction === 1) {
+            submitBooking();
+            return;
+        }
+
+        const nextStep = currentStep + direction;
+        if(nextStep < 1 || nextStep > totalSteps) return;
+
+        // 1. 验证第一步
+        if (currentStep === 1 && direction === 1) {
+            const dateVal = document.getElementById('date').value;
+            const deptVal = document.getElementById('department').value;
+            if (!deptVal) { alert('请先选择科室'); return; }
+            if (!dateVal) { alert('请先选择日期'); return; }
+
+            // 检查日期是否在今天之前
+            const todayStr = new Date().toISOString().split('T')[0];
+            if (dateVal < todayStr) {
+                alert('不能预约过去的时间');
+                return;
+            }
+
+            // 加载医生
+            await loadAvailableDoctors();
+            // 生成时间段
+            renderTimeSlots(dateVal);
+        }
+
+        // 2. 验证第二步
+        if (currentStep === 2 && direction === 1) {
+            const docRadio = document.querySelector('input[name="doctor"]:checked');
+            const time = document.getElementById('time').value;
+            const petId = document.getElementById('pet').value;
+
+            if(!docRadio) { alert('请选择医生'); return; }
+            if(!time) { alert('请选择时间段'); return; }
+            if(!petId) { alert('请选择要就诊的宠物'); return; }
+
+            renderConfirmInfo();
+        }
+
+        document.getElementById(`step${currentStep}`).classList.add('hidden');
+        document.getElementById(`step${nextStep}`).classList.remove('hidden');
+        updateUI(nextStep);
+        currentStep = nextStep;
+    }
+
+    function renderTimeSlots(selectedDateStr) {
+        const container = document.getElementById('time-slots');
+        const timeField = document.getElementById('time');
+
+        // 重置之前选中的时间
+        timeField.value = '';
+
+        // 定义可选时间段
+        const allSlots = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00'];
+
+        const now = new Date();
+        const todayStr = now.toISOString().split('T')[0];
+        const isToday = selectedDateStr === todayStr;
+        const currentHour = now.getHours();
+        const currentMinute = now.getMinutes();
+
+        let html = '';
+
+        allSlots.forEach(time => {
+            const [slotHour, slotMinute] = time.split(':').map(Number);
+            let isDisabled = false;
+
+            // 如果选的是今天，检查时间是否已过
+            if (isToday) {
+                if (slotHour < currentHour || (slotHour === currentHour && slotMinute <= currentMinute)) {
+                    isDisabled = true;
+                }
+            }
+
+            if (isDisabled) {
+                html += `<button type="button" class="time-slot disabled" disabled>${time}</button>`;
+            } else {
+                html += `<button type="button" class="time-slot" onclick="selectTime(this, '${time}')">${time}</button>`;
+            }
+        });
+
+        container.innerHTML = html;
+    }
+
+    async function loadUserPets() {
+        try {
+            const res = await apiRequest('/api/pet/list');
+            const petSelect = document.getElementById('pet');
+            if(res && res.code === 1 && res.data && res.data.length > 0) {
+                petSelect.innerHTML = res.data.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            } else {
+                petSelect.innerHTML = '<option value="">暂无宠物，请先添加</option>';
+            }
+        } catch(e) {
+            console.error(e);
+        }
+    }
+
+    async function loadAvailableDoctors() {
+        const dept = document.getElementById('department').value;
+        const date = document.getElementById('date').value;
+        const container = document.getElementById('doctor-list-container');
+
+        container.innerHTML = '<p class="text-sm text-gray">加载中...</p>';
+
+        const res = await apiRequest(`/api/doctor/available?department=${dept}&date=${date}`);
+
+        if (res && res.code === 1 && res.data && res.data.length > 0) {
+            const html = res.data.map((doc, index) => {
+                const avatarHtml = doc.avatar
+                    ? `<img src="${doc.avatar}"
+                               onerror="this.onerror=null;this.src='https://placehold.co/100x100?text=Doc';"
+                               class="user-avatar"
+                               style="background: #e5e7eb; margin-right: 0.75rem; object-fit: cover;">`
+                    : `<div class="user-avatar" style="background: #e5e7eb; color: #6b7280; margin-right: 0.75rem;">${doc.name.charAt(0)}</div>`;
+
+                return `
+                    <label style="cursor: pointer;">
+                        <input type="radio" name="doctor" value="${doc.id}" data-docname="${doc.name}" class="hidden" ${index===0?'checked':''} onchange="updateRadioStyle(this)">
+                        <div class="doctor-card" style="padding: 1rem; border: 2px solid ${index===0?'var(--primary)':'var(--border)'}; background: ${index===0?'#f0fdfa':'white'}; border-radius: 0.75rem; display: flex; align-items: center;">
+                            ${avatarHtml}
+                            <div>
+                                <div class="font-bold">${doc.name}</div>
+                                <div class="text-xs text-gray">${doc.title}</div>
+                            </div>
+                        </div>
+                    </label>
+                `}).join('');
+            container.innerHTML = html;
+        } else {
+            container.innerHTML = '<p class="text-sm text-danger" style="grid-column: span 2;">暂无医生排班或查询失败</p>';
+        }
+    }
+
+    function renderConfirmInfo() {
+        const deptName = document.getElementById('department').value;
+        const dateStr = document.getElementById('date').value;
+
+        const docRadio = document.querySelector('input[name="doctor"]:checked');
+        const docName = docRadio ? docRadio.getAttribute('data-docname') : '未选择';
+
+        const timeStr = document.getElementById('time').value;
+
+        const petSelect = document.getElementById('pet');
+        const petName = petSelect.selectedIndex >= 0 ? petSelect.options[petSelect.selectedIndex].text : '未选择';
+
+        const html = `
+                <div class="flex justify-between"><span class="text-gray">科室：</span><span class="font-bold">${deptName}</span></div>
+                <div class="flex justify-between"><span class="text-gray">日期：</span><span class="font-bold">${dateStr}</span></div>
+                <div class="flex justify-between"><span class="text-gray">医生：</span><span class="font-bold">${docName}</span></div>
+                <div class="flex justify-between"><span class="text-gray">时间：</span><span class="font-bold">${timeStr}</span></div>
+                <div class="flex justify-between"><span class="text-gray">宠物：</span><span class="font-bold">${petName}</span></div>
+            `;
+        document.getElementById('confirm-info').innerHTML = html;
+    }
+
+    function updateUI(step) {
+        document.querySelectorAll('.step-item').forEach(el => {
+            const stepNum = parseInt(el.dataset.step);
+            if (stepNum <= step) {
+                el.classList.remove('step-inactive');
+                el.classList.add('step-active');
+            } else {
+                el.classList.add('step-inactive');
+                el.classList.remove('step-active');
+            }
+        });
+
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        step === 1 ? prevBtn.classList.add('hidden') : prevBtn.classList.remove('hidden');
+
+        if (step === totalSteps) {
+            nextBtn.textContent = '确认提交';
+            nextBtn.style.backgroundColor = '#16a34a';
+        } else {
+            nextBtn.textContent = '下一步';
+            nextBtn.style.backgroundColor = '';
+        }
+    }
+
+    async function submitBooking() {
+        const bookingData = {
+            deptName: document.getElementById('department').value,
+            doctorId: parseInt(document.querySelector('input[name="doctor"]:checked').value),
+            apptDate: document.getElementById('date').value,
+            apptTime: document.getElementById('time').value,
+            petId: parseInt(document.getElementById('pet').value)
+        };
+
+        try {
+            const res = await apiRequest('/api/appointment/add', {
+                method: 'POST',
+                body: JSON.stringify(bookingData)
+            });
+
+            if(res && res.code === 1) {
+                alert('预约成功！');
+                window.location.href = 'index.html';
+            } else {
+                alert('预约失败：' + (res ? res.msg : 'Unknown error'));
+            }
+        } catch (error) {
+            console.error('Booking failed', error);
+            alert('提交失败，请检查网络');
+        }
+    }
+</script>
+</body>
+</html>

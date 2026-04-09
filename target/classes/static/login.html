@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户登录 - 宠物医院</title>
+    <!-- 修改图标路径：请确保文件位于 src/main/resources/static/images/favicon.ico -->
+    <link rel="icon" href="images/favicon.ico?v=1">
+    <style>
+        /* 复用全局样式 */
+        :root {
+            --primary: #0d9488;
+            --primary-dark: #0f766e;
+            --secondary: #f3f4f6;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --white: #ffffff;
+            --danger: #ef4444;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: #f9fafb;
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        * { box-sizing: border-box; }
+        a { text-decoration: none; color: inherit; }
+
+        .container { max-width: 1150px; margin: 0 auto; padding: 0 1rem; width: 100%; }
+
+        /* 登录页专用布局 */
+        .auth-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--border);
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .form-group { margin-bottom: 1.25rem; }
+        .form-label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.5rem; color: var(--text-main); }
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+        .form-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
+        }
+
+        .btn {
+            display: flex;
+            width: 100%;
+            justify-content: center;
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+            transition: background 0.2s;
+        }
+        .btn-primary {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .auth-footer {
+            margin-top: 1.5rem;
+            text-align: center;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+        .link { color: var(--primary); font-weight: 500; }
+        .link:hover { text-decoration: underline; }
+
+        .error-msg {
+            background-color: #fef2f2;
+            color: var(--danger);
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            margin-bottom: 1.5rem;
+            display: none;
+            border: 1px solid #fee2e2;
+        }
+    </style>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="js/common.js"></script>
+</head>
+<body>
+
+<div class="auth-container">
+    <a href="index.html" class="brand">
+        <i data-lucide="paw-print" style="margin-right: 0.5rem;"></i>
+        <span>宠爱有家 PetCare</span>
+    </a>
+
+    <div class="card">
+        <h1 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem; text-align: center;">欢迎登录</h1>
+
+        <div id="error-box" class="error-msg"></div>
+
+        <form id="loginForm" onsubmit="return false;">
+            <div class="form-group">
+                <label class="form-label" for="username">用户名 / 邮箱</label>
+                <input type="text" id="username" name="username" class="form-input" placeholder="请输入您的账号" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="password">密码</label>
+                <input type="password" id="password" name="password" class="form-input" placeholder="请输入密码" required>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; font-size: 0.875rem;">
+                <label style="display: flex; align-items: center; cursor: pointer;">
+                    <input type="checkbox" style="margin-right: 0.5rem;"> 记住我
+                </label>
+                <a href="#" class="link" style="color: var(--text-muted);">忘记密码?</a>
+            </div>
+
+            <button type="submit" onclick="handleLogin()" class="btn btn-primary">登 录</button>
+        </form>
+
+        <div class="auth-footer">
+            还没有账号？ <a href="register.html" class="link">立即注册</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    lucide.createIcons();
+
+    // 引入 apiRequest (如果 js/common.js 加载失败，这里提供一个 fallback)
+    if (typeof apiRequest === 'undefined') {
+        window.apiRequest = async function(url, options = {}) {
+            const config = { ...options, headers: { 'Content-Type': 'application/json', ...options.headers } };
+            const res = await fetch(url, config);
+            if(!res.ok) throw new Error(res.status);
+            return await res.json();
+        }
+    }
+
+    async function handleLogin() {
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const errorBox = document.getElementById('error-box');
+
+        const username = usernameInput.value.trim();
+        const password = passwordInput.value.trim();
+
+        if (!username || !password) {
+            showError('请输入用户名和密码');
+            return;
+        }
+
+        // 按钮 Loading 状态
+        const btn = document.querySelector('button[type="submit"]');
+        const originalText = btn.innerText;
+        btn.disabled = true;
+        btn.innerText = "登录中...";
+        errorBox.style.display = 'none';
+
+        try {
+            // 向后端发送登录请求
+            const res = await apiRequest('/api/user/login', {
+                method: 'POST',
+                body: JSON.stringify({ username, password })
+            });
+
+            if (res && res.code === 1) {
+                // res.data 是 LoginInfo { id, username, token }
+                const loginInfo = res.data;
+
+                if(loginInfo && loginInfo.token) {
+                    // 1. 保存 Token 用于 API 验证
+                    localStorage.setItem('token', loginInfo.token);
+                    // 2. 保存用户信息 用于 UI 展示
+                    localStorage.setItem('username', loginInfo.username);
+                    localStorage.setItem('userId', loginInfo.id);
+
+                    if (loginInfo.username === 'admin') {
+                        // 如果是管理员，跳转到后台管理页
+                        window.location.href = 'admin.html';
+                    } else {
+                        // 如果是普通用户，跳转到前台首页
+                        window.location.href = 'index.html';
+                    }
+                } else {
+                    showError('登录响应异常：Token丢失');
+                }
+            } else {
+                showError(res.msg || '用户名或密码错误');
+            }
+        } catch (error) {
+            console.error(error);
+            showError('登录失败：网络错误或服务器无响应');
+        } finally {
+            btn.disabled = false;
+            btn.innerText = originalText;
+        }
+    }
+
+    function showError(msg) {
+        const errorBox = document.getElementById('error-box');
+        errorBox.innerText = msg;
+        errorBox.style.display = 'block';
+    }
+</script>
+</body>
+</html>
